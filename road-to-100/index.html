@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Road to 100</title>
+<meta name="description" content="Track your VA combined disability rating, pay, appointments and claims on the road to 100%.">
+<meta name="theme-color" content="#3b8eea">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Road to 100">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style>
+/* Layout: one bright column — sunrise hero with live rating, milestone track, chart stage, ratings list, path-to-100 table */
+:root{
+  --bg:#ffffff; --surface:#ffffff; --ink:#1b2540; --muted:#5b6886; --line:#e2e8f5;
+  --primary:#3b8eea; --primary-soft:#e8f3ff; --sun:#ff9f1c; --sun-soft:#fff2d9; --good:#13a86b; --good-soft:#dcf6ea;
+  --bad:#d63a5e; --bad-soft:#ffe6ec; --grass:#b6e59a; --grass2:#a9de8a;
+  --empty:#eef4fc; --hero-a:#e3f0ff; --hero-b:#fff0d4; --shadow:rgb(59 142 234 / .12);
+  --s1:#3b8eea; --s2:#ff8a3d; --s3:#13a86b; --s4:#ef476f; --s5:#8b5cf6; --s6:#0fb5d4; --s7:#f4b400; --s8:#5c7cfa;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 48px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1,h2{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.08;letter-spacing:-.01em}
+h1{font-size:2.6rem;font-weight:800}
+h2{font-size:1.5rem;font-weight:800}
+.eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--primary);font-weight:700;display:flex;align-items:center;gap:8px}
+.lede{color:var(--muted);margin:0;max-width:60ch}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+section{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 24px var(--shadow)}
+
+/* hero */
+.hero{background:linear-gradient(135deg,var(--hero-a),var(--hero-b));border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:18px}
+.hero-top{display:flex;flex-direction:column;gap:8px}
+.summary{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;background:var(--surface);border-radius:18px;padding:18px;box-shadow:0 6px 24px var(--shadow)}
+.rating{font-family:var(--display);font-weight:800;font-size:5.4rem;line-height:.9;color:var(--primary)}
+.rating small{font-size:2.4rem;color:var(--sun)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fact{min-width:0}
+.fact .k{font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.fact .v{font-family:var(--mono);font-size:1.15rem}
+.status{grid-column:1/-1;font-size:.95rem;font-weight:600;padding:10px 14px;border-radius:12px;background:var(--sun-soft);color:var(--ink)}
+.status.done{background:var(--good-soft)}
+@media (max-width:520px){.summary{grid-template-columns:1fr}.rating{font-size:4.6rem}h1{font-size:2.2rem}.hero{padding:18px}}
+
+/* milestones */
+.track{position:relative;padding:4px 0 0}
+.bar{height:12px;border-radius:99px;background:var(--empty);overflow:hidden}
+.bar span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--primary),var(--s6),var(--sun));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.stops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.stop{min-width:0;border-radius:12px;padding:10px;background:var(--empty);color:var(--muted);font-size:.8rem;line-height:1.35;transition:background .4s,color .4s}
+.stop b{display:block;font-family:var(--display);font-size:1.2rem;color:var(--muted)}
+.stop.on{background:var(--primary-soft);color:var(--ink)}
+.stop.on b{color:var(--primary)}
+.stop.next{outline:2px dashed var(--sun);outline-offset:-2px}
+@media (max-width:600px){.stops{grid-template-columns:repeat(2,minmax(0,1fr))}.stop:last-child{grid-column:1/-1}}
+
+/* chart picker */
+.picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.picker button{font:700 .9rem var(--body);border:2px solid var(--line);background:var(--surface);color:var(--muted);padding:10px 4px;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .15s,border-color .2s,color .2s,background .2s}
+.picker button svg{width:26px;height:26px}
+.picker button:hover{transform:translateY(-2px);color:var(--ink)}
+.picker button[aria-pressed="true"]{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.stage{display:flex;justify-content:center}
+.stage svg{width:100%;max-width:520px;height:auto;display:block}
+.stage text{fill:var(--ink);font-family:var(--body)}
+.stage .lbl{fill:var(--muted);font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;background:var(--empty);padding:4px 10px;border-radius:99px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.replay{align-self:flex-start;font:700 .88rem var(--body);background:var(--sun-soft);border:0;color:var(--ink);border-radius:99px;padding:8px 16px;cursor:pointer}
+
+/* conditions */
+.ledger{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:12px minmax(0,1fr) 92px auto 36px;gap:10px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%}
+.row input[type=text],.acct-card input,select{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-width:0;width:100%}
+.bil{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted);white-space:nowrap}
+.bil input{accent-color:var(--primary);width:18px;height:18px}
+.del{border:0;background:var(--empty);color:var(--muted);font-size:1.2rem;cursor:pointer;border-radius:50%;width:36px;height:36px}
+.del:hover{color:var(--s4)}
+.add{font:700 .95rem var(--body);background:var(--primary);color:var(--ink);border:0;border-radius:99px;padding:12px 20px;cursor:pointer;align-self:flex-start;box-shadow:0 6px 16px var(--shadow)}
+.hint{font-size:.88rem;color:var(--muted);margin:0}
+.example{font-size:.88rem;margin:0;background:var(--sun-soft);padding:8px 12px;border-radius:12px}
+@media (max-width:460px){.row{grid-template-columns:12px minmax(0,1fr) 84px 36px}.bil{grid-column:2/4;order:5}}
+
+/* tabs */
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:6px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:5px}
+.tabs .stack{line-height:1.05;text-align:center}
+.tabs button{font:800 .85rem var(--display);border:2px solid var(--line);background:var(--surface);color:var(--muted);border-radius:16px;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0}
+.tabs .sm{display:none}
+@media (max-width:460px){.tabs .lg{display:none}.tabs .sm{display:inline}.tabs button{font-size:.74rem;padding:7px 2px}.tabs button svg{width:18px;height:18px}.tabs .stack{font-size:.66rem;letter-spacing:-.01em}}
+
+/* reminders */
+.alerts{display:flex;flex-direction:column;gap:8px}
+.alert{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--sun-soft);border:2px solid var(--sun);border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px var(--shadow);animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+.alert>svg{width:30px;height:30px;flex:none;color:var(--sun);animation:ring 1.1s ease-in-out 3;transform-origin:50% 10%}
+@keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(-16deg)}40%{transform:rotate(13deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
+.alert .txt{flex:1;min-width:160px}
+.alert .txt b{display:block;font-family:var(--display);font-size:1.05rem}
+.alert .btns{display:flex;gap:6px}
+.alert .btns button{padding:8px 14px;font-size:.85rem}
+.remind{display:flex;align-items:center;gap:5px;font-size:.82rem;color:var(--muted);margin-top:4px}
+.remind svg{width:14px;height:14px;flex:none}
+.remind.on{color:var(--ink)}
+.remind.on svg{color:var(--sun)}
+.actions a{font:700 .8rem var(--body);border:2px solid var(--line);background:var(--surface);color:var(--primary);border-radius:99px;padding:5px 12px;text-decoration:none}
+@media (prefers-reduced-motion:reduce){.alert,.alert>svg{animation:none}}
+
+/* account */
+.avatar{width:52px;height:52px;border-radius:50%;background:var(--primary);color:var(--ink);display:grid;place-items:center;font:800 1.25rem var(--display);flex:none}
+.who-row{display:flex;align-items:center;gap:12px;min-width:0}
+.who-row .cs{overflow-wrap:anywhere}
+.ac-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:600px){.ac-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.datalist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.datalist li{display:flex;gap:10px;align-items:flex-start;font-size:.92rem}
+.datalist i{width:9px;height:9px;border-radius:50%;background:var(--good);flex:none;margin-top:7px}
+.datalist i.local{background:var(--sun)}
+.datalist b{display:block}
+
+/* appointments + claims */
+.stack{display:flex;flex-direction:column;gap:14px}
+.savebar{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);background:var(--surface);border-radius:12px;padding:8px 12px;box-shadow:0 4px 14px var(--shadow)}
+.savebar i{width:9px;height:9px;border-radius:50%;background:var(--good);flex:none}
+.savebar.local i{background:var(--sun)}
+.savebar.pending i{background:var(--line)}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.form-grid .full{grid-column:1/-1}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:.82rem;font-weight:700;color:var(--muted)}
+.fld input,.fld select,.fld textarea{font:inherit;font-weight:400;font-size:1rem;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 12px;width:100%;min-width:0}
+.fld textarea{min-height:64px;resize:vertical}
+.form-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ghost{font:700 .9rem var(--body);background:var(--empty);color:var(--ink);border:0;border-radius:99px;padding:10px 16px;cursor:pointer}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--surface);border-radius:16px;padding:14px;box-shadow:0 4px 18px var(--shadow);display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.datebox{width:54px;border-radius:12px;background:var(--primary-soft);text-align:center;padding:6px 0;line-height:1.1}
+.datebox .m{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:var(--primary)}
+.datebox .d{font-family:var(--display);font-weight:800;font-size:1.6rem;color:var(--ink)}
+.item h3{margin:2px 0 0;font-family:var(--display);font-weight:800;font-size:1.1rem;line-height:1.2;overflow-wrap:anywhere}
+.item .sub{color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
+.item .note{white-space:pre-wrap;margin-top:4px}
+.pill{display:inline-block;font-size:.72rem;font-weight:800;border-radius:99px;padding:2px 9px;background:var(--empty);color:var(--ink);vertical-align:middle}
+.pill.soon{background:var(--sun-soft)}
+.pill.today{background:var(--sun)}
+.pill.done{background:var(--good-soft);color:var(--good)}
+.pill.cancel{background:var(--bad-soft);color:var(--bad)}
+.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.actions button{font:700 .8rem var(--body);border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:5px 12px;cursor:pointer}
+.actions button.danger{color:var(--bad)}
+.actions button.armed{background:var(--bad);color:#fff;border-color:var(--bad)}
+.tip{font-size:.85rem;background:var(--primary-soft);border-radius:10px;padding:8px 10px;margin-top:8px}
+.empty{color:var(--muted);text-align:center;padding:18px;background:var(--surface);border-radius:16px;border:2px dashed var(--line)}
+details.past summary{cursor:pointer;font-weight:700;color:var(--muted)}
+.claim{grid-template-columns:minmax(0,1fr)}
+.now{margin-top:8px;font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;margin-top:10px}
+.steps button{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;color:inherit}
+.steps .dot{width:28px;height:28px;border-radius:50%;background:var(--empty);color:var(--muted);font:800 .8rem var(--display);display:grid;place-items:center;transition:background .4s,color .4s,transform .2s}
+.steps button.done .dot{background:var(--primary);color:var(--ink)}
+.steps button.cur .dot{background:var(--sun);color:var(--ink);transform:scale(1.15);box-shadow:0 0 0 4px var(--sun-soft)}
+.steps .lbl{font-size:.64rem;color:var(--muted);text-align:center;line-height:1.15;overflow-wrap:anywhere}
+.steps button.cur .lbl{color:var(--ink);font-weight:800}
+.track2{height:8px;border-radius:99px;background:var(--empty);overflow:hidden;margin-top:10px}
+.track2 span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--primary),var(--sun));transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.history{font-size:.8rem;color:var(--muted);margin:6px 0 0;padding-left:18px}
+.claim details summary{cursor:pointer;font-size:.82rem;font-weight:700;color:var(--muted);margin-top:10px}
+.grant{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:8px;align-items:end;margin-top:10px;background:var(--good-soft);border-radius:12px;padding:10px}
+.grant .fld{color:var(--ink)}
+.added{font-size:.85rem;color:var(--good);font-weight:700;margin-top:6px}
+@media (max-width:520px){.form-grid{grid-template-columns:1fr}.steps .lbl{display:none}.grant{grid-template-columns:minmax(0,1fr) 84px}.grant button{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){.track2 span{transition:none}}
+.tabs button svg{width:20px;height:20px}
+.tabs button[aria-selected="true"]{background:var(--primary);border-color:var(--primary);color:var(--ink)}
+.tabpane{display:flex;flex-direction:column;gap:26px}
+
+/* game */
+.gstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gstat{background:var(--surface);border-radius:14px;padding:10px;text-align:center;box-shadow:0 4px 14px var(--shadow)}
+.gstat .k{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.gstat .v{font-family:var(--display);font-weight:800;font-size:1.5rem;color:var(--primary)}
+.game{display:flex;flex-direction:column;gap:18px;text-align:center}
+.gq{font-family:var(--display);font-weight:800;font-size:1.3rem}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.chip{font:800 2rem var(--display);padding:8px 18px;border-radius:16px;border:2px solid;color:var(--ink);animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+.amp{color:var(--muted);font-weight:700}
+@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.answers button{font:800 1.7rem var(--display);padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;transition:transform .12s,border-color .2s}
+.answers button:hover:not(:disabled){transform:translateY(-2px);border-color:var(--primary)}
+.answers button:disabled{cursor:default}
+.answers button.right{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.answers button.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.gfeedback{text-align:left;font-size:.95rem;min-height:1.5em}
+.gfeedback b{font-family:var(--display);font-size:1.1rem}
+.gfeedback .yes{color:var(--good)} .gfeedback .no{color:var(--bad)}
+.game .add{align-self:center}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+@media (max-width:460px){.gstat .v{font-size:1.2rem}.chip{font-size:1.6rem;padding:6px 14px}}
+@media (prefers-reduced-motion:reduce){.chip{animation:none}}
+
+/* dodge the drill */
+.gpick{grid-template-columns:repeat(2,minmax(0,1fr))}
+.acct-card{background:var(--surface);border-radius:18px;padding:14px 16px;box-shadow:0 6px 24px var(--shadow);display:flex;flex-direction:column;gap:10px}
+.acct-card p{margin:0}
+.acct-row{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:center}
+.acct-card.signed{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.acct-card .cs{font-family:var(--display);font-weight:800;font-size:1.2rem}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.lives{color:var(--bad)!important;letter-spacing:.05em}
+/* the game panel breaks out of the page column on wide screens so the field can be bigger */
+.dpanel{display:flex;flex-direction:column;gap:12px;--dw:max(100%,min(1120px,100vw - 48px));width:var(--dw);margin-inline:calc((100% - var(--dw)) / 2)}
+@media (max-width:560px){.dpanel{padding:8px}}
+.sizepick{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+.sizepick .field{margin-right:4px}
+.sizepick button{font:700 .92rem var(--body);border:2px solid var(--line);background:var(--surface);color:var(--muted);padding:8px 16px;border-radius:99px;cursor:pointer;display:flex;align-items:center;gap:8px;min-width:92px;justify-content:center;transition:border-color .2s,color .2s,background .2s}
+.sizepick button i{display:block;border-radius:50%;background:currentColor;flex:none}
+.sizepick button:hover{color:var(--ink)}
+.sizepick button[aria-pressed="true"]{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.arena-shell{display:flex;flex-direction:column;gap:10px}
+.arena-wrap{position:relative;width:min(100%,calc((100vh - 110px) * .75));margin:0 auto;aspect-ratio:3/4}
+@media (max-width:560px){.arena-wrap{width:100%}}
+.full-btn{align-self:center;display:flex;align-items:center;gap:6px}
+.full-btn svg{width:18px;height:18px}
+.arena-shell.full{position:fixed;inset:0;z-index:30;background:var(--bg);gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) max(8px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(8px,env(safe-area-inset-left,0px))}
+.arena-shell.full .hud{width:min(100%,640px);margin:0 auto}
+.arena-shell.full .gstat{padding:6px}
+.arena-shell.full .arena-wrap{width:min(100%,calc((100vh - 140px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * .75));width:min(100%,calc((100dvh - 140px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * .75))}
+/* landscape: wide field; in full screen the scores move to a side column so the field can use the whole height */
+.arena-shell.land .arena-wrap{aspect-ratio:4/3;width:min(100%,calc((100vh - 110px) * 4 / 3))}
+.arena-shell.full.land{display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:10px;row-gap:8px;align-items:center}
+.arena-shell.full.land .hud{grid-column:1;grid-row:1;grid-template-columns:1fr;width:auto;margin:0;align-self:center}
+.arena-shell.full.land .full-btn{grid-column:1;grid-row:2;font-size:.8rem;padding:8px 10px}
+.arena-shell.full.land .arena-wrap{grid-column:2;grid-row:1/span 2;align-self:center;width:min(100%,calc((100vh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 4 / 3));width:min(100%,calc((100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 4 / 3))}
+.arena-shell.full.land .gstat .v{font-size:1.15rem}
+#dCanvas{width:100%;height:100%;display:block;border-radius:18px;touch-action:none;background:var(--grass);cursor:crosshair}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgb(255 255 255 / .5);border-radius:18px}
+.ocard{background:var(--surface);border-radius:18px;padding:18px;box-shadow:0 10px 30px var(--shadow);max-width:300px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.ocard h3{font-family:var(--display);font-weight:800;font-size:1.4rem;margin:0;line-height:1.1}
+.ocard p{margin:0;font-size:.92rem;color:var(--muted)}
+.ocard .big{font-family:var(--display);font-weight:800;font-size:2.4rem;color:var(--primary);line-height:1}
+.board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.board li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--empty)}
+.board .rk{font-family:var(--display);font-weight:800;font-size:1.15rem;text-align:center;color:var(--muted)}
+.board li:nth-child(1) .rk{color:var(--sun)}
+.board .who{min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .meta{display:block;font-size:.78rem;color:var(--muted);font-weight:400}
+.board .pts{font-family:var(--mono);font-weight:700}
+.board li.me{background:var(--sun-soft)}
+.board .tag{font-size:.7rem;background:var(--primary);color:var(--ink);border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+
+/* pay */
+.pay-controls{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.field{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--muted);font-weight:600}
+.field select{width:auto}
+.paylist{display:flex;flex-direction:column;gap:4px}
+.prow{display:grid;grid-template-columns:54px minmax(0,1fr) 100px;gap:10px;align-items:center;padding:5px 8px;border-radius:12px}
+.prow .pct{font-family:var(--display);font-weight:800;color:var(--muted)}
+.ptrack{height:14px;background:var(--empty);border-radius:99px;overflow:hidden}
+.pfill{display:block;height:100%;width:0;border-radius:99px;background:var(--primary);transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.prow .amt{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;font-size:.9rem}
+.prow.top .pfill{background:linear-gradient(90deg,var(--primary),var(--good))}
+.prow.you{background:var(--sun-soft)}
+.prow.you .pct{color:var(--ink)}
+.prow.you .pfill{background:var(--sun)}
+.prow.you .amt{font-weight:700}
+.prow .pct small{display:block;font-size:.58rem;letter-spacing:.1em;line-height:1}
+.prow.smc{margin-top:6px;border:2px dashed var(--sun)}
+.smc-box{background:var(--primary-soft);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+input:disabled+*,label:has(input:disabled){opacity:.55}
+@media (prefers-reduced-motion:reduce){.pfill,.bar span{transition:none}}
+
+/* math + needed */
+.math{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+td.r,th.r{text-align:right}
+tr.hit td{color:var(--good);font-weight:700}
+tr.first td{background:var(--good-soft)}
+.callout{font-size:1.02rem;margin:0}
+.callout b{font-family:var(--mono);color:var(--primary)}
+.routes{margin:0;padding-left:20px;color:var(--muted);font-size:.9rem;display:flex;flex-direction:column;gap:6px}
+.fine{font-size:.82rem;color:var(--muted);margin:0;max-width:70ch}
+
+/* sign-in */
+.authpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.authpick button{font:700 .9rem var(--body);border:2px solid var(--line);background:var(--surface);color:var(--muted);padding:9px 4px;border-radius:14px;cursor:pointer}
+.authpick button[aria-pressed="true"]{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.auth-form{display:flex;flex-direction:column;gap:10px}
+.auth-form .err{color:var(--bad);font-weight:700}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="tabBtnTracker" aria-selected="true" aria-controls="tabTracker"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="11" width="4" height="10" rx="1.5"/><rect x="10" y="6" width="4" height="15" rx="1.5"/><rect x="17" y="3" width="4" height="18" rx="1.5"/></svg>Tracker</button>
+    <button role="tab" id="tabBtnAppts" aria-selected="false" aria-controls="tabAppts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/></svg><span class="stack">Appointment<br>Tracker</span></button>
+    <button role="tab" id="tabBtnClaims" aria-selected="false" aria-controls="tabClaims"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H10l2 2.5h5.5A2.5 2.5 0 0 1 20 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><path d="M9 13.5l2 2 4-4"/></svg><span class="lg">My Claims</span><span class="sm">Claims</span></button>
+    <button role="tab" id="tabBtnGames" aria-selected="false" aria-controls="tabGames"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".6" fill="currentColor"/><circle cx="17.5" cy="13.5" r=".6" fill="currentColor"/></svg>Games</button>
+    <button role="tab" id="tabBtnAccount" aria-selected="false" aria-controls="tabAccount"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg>Account</button>
+  </nav>
+
+  <div class="alerts" id="alertStack" aria-live="assertive" hidden></div>
+
+  <div id="tabTracker" class="tabpane" role="tabpanel" aria-labelledby="tabBtnTracker">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="eyebrow">
+        <svg width="46" height="14" viewBox="0 0 46 14" aria-hidden="true"><g fill="var(--sun)"><path id="st" d="M7 0l1.7 4.6H14l-4.2 3 1.6 4.9L7 9.5 2.6 12.5l1.6-4.9L0 4.6h5.3z"/><use href="#st" x="16"/><use href="#st" x="32"/></g></svg>
+        VA rating tracker
+      </div>
+      <h1>Road to 100</h1>
+      <p class="lede">Add your service-connected ratings and watch your progress fill in. The app combines them the same way the VA does and shows exactly what it would take to reach 100%.</p>
+    </div>
+    <div class="summary" aria-live="polite">
+      <div class="rating num" id="bigRating">0<small>%</small></div>
+      <div class="facts">
+        <div class="fact"><div class="k">Exact value</div><div class="v" id="fExact">0.0</div></div>
+        <div class="fact"><div class="k">Still to go</div><div class="v" id="fLeft">100.0</div></div>
+        <div class="fact"><div class="k">Gap to 100%</div><div class="v" id="fGap">—</div></div>
+        <div class="status" id="status"></div>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <h2>Milestones along the way</h2>
+    <div class="panel track">
+      <div class="bar"><span id="trackFill"></span></div>
+      <div class="stops" id="stops"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Pick your view</h2>
+    <div class="picker" role="group" aria-label="Chart style">
+      <button data-view="bar" aria-pressed="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="11" width="4" height="10" rx="1.5"/><rect x="10" y="6" width="4" height="15" rx="1.5"/><rect x="17" y="3" width="4" height="18" rx="1.5"/></svg>Bar</button>
+      <button data-view="pie" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="8" opacity=".35"/><path d="M12 4a8 8 0 0 1 7.6 10.5"/><path d="M12 4a8 8 0 0 0-6 13.3" opacity=".7"/></svg>Pie</button>
+      <button data-view="line" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19l5-6 4 3 8-11"/><circle cx="20" cy="5" r="1.6" fill="currentColor"/></svg>Line</button>
+      <button data-view="glass" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/><path d="M8.5 19.5h7l-3.5-3z" fill="currentColor" stroke="none"/></svg>Hourglass</button>
+    </div>
+    <div class="panel" style="display:flex;flex-direction:column;gap:14px">
+      <div class="stage" id="stage"></div>
+      <div class="legend" id="legend"></div>
+      <button class="replay" id="replay">Replay animation</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Your ratings</h2>
+    <p class="example" id="exampleNote">These are example ratings to show how it works. Replace them with the ratings on your VA decision letter.</p>
+    <div class="panel ledger" id="ledger"></div>
+    <button class="add" id="addBtn">+ Add a condition</button>
+    <p class="hint">Check "Both sides" for conditions on both arms or both legs. The VA adds a 10% bilateral factor to those.</p>
+  </section>
+
+  <section>
+    <h2>Monthly pay by rating</h2>
+    <div class="panel" style="display:flex;flex-direction:column;gap:14px">
+      <div class="pay-controls">
+        <label class="bil"><input type="checkbox" id="paySpouse">Married</label>
+        <label class="bil"><input type="checkbox" id="payAA">Spouse needs Aid and Attendance</label>
+        <label class="field" for="payKids">Children under 18
+          <select id="payKids"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+        </label>
+        <label class="field" for="paySchool">Children over 18 in school
+          <select id="paySchool"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+        </label>
+        <label class="field" for="payParents">Dependent parents
+          <select id="payParents"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select>
+        </label>
+      </div>
+      <div class="smc-box">
+        <div class="eyebrow">Special Monthly Compensation (SMC)</div>
+        <div class="pay-controls">
+          <label class="field" for="smcK">SMC-K awards
+            <select id="smcK"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+          </label>
+          <label class="field" for="smcLevel">SMC level
+            <select id="smcLevel"><option value="">None</option><option value="L">SMC-L</option><option value="L½">SMC-L½</option><option value="M">SMC-M</option><option value="M½">SMC-M½</option><option value="N">SMC-N</option><option value="N½">SMC-N½</option><option value="O/P">SMC-O/P</option><option value="R.1">SMC-R.1</option><option value="R.2/T">SMC-R.2/T</option><option value="S">SMC-S</option></select>
+          </label>
+        </div>
+      </div>
+      <p class="callout" id="payLine"></p>
+      <div class="paylist" id="payList"></div>
+      <p class="fine" id="payNote"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>What you need for 100%</h2>
+    <div class="panel" style="display:flex;flex-direction:column;gap:14px">
+      <p class="callout" id="needLine"></p>
+      <div class="math"><table id="needTable"></table></div>
+      <div>
+        <div class="eyebrow" style="margin-bottom:6px">Other routes the VA uses</div>
+        <ul class="routes" id="routesList">
+          <li>Any single condition rated 100% makes the combined rating 100%.</li>
+          <li>TDIU pays at the 100% rate if service-connected conditions keep you from steady work and you have one condition at 60%+, or a combined 70%+ with one condition at 40%+.</li>
+          <li>Temporary 100% ratings can apply after surgery or hospitalization (38 CFR 4.29 and 4.30).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The VA math, step by step</h2>
+    <div class="panel math"><table id="mathTable"></table></div>
+    <p class="fine">How it works: ratings are sorted from highest to lowest. Each one takes its percentage from whatever is still left of the "whole person", so ratings never simply add up. The exact value is rounded to a whole number, then to the nearest 10 (5 rounds up). That's why an exact value of 94.5 or more reaches 100%.</p>
+    <p class="fine" id="rulesAsOf"></p>
+    <p class="fine">This is an estimate for planning and motivation, not an official VA decision. Only the VA assigns ratings, and an accredited VSO can help with claims at no cost.</p>
+  </section>
+  </div>
+
+  <div id="tabAppts" class="tabpane" role="tabpanel" aria-labelledby="tabBtnAppts" hidden>
+    <header class="hero">
+      <div class="hero-top">
+        <div class="eyebrow">VA appointments</div>
+        <h1>Appointment Tracker</h1>
+        <p class="lede">Keep your VA health care visits and C&amp;P exams in one place, with a countdown to each one.</p>
+      </div>
+      <div class="acct-card" id="apNext"><p class="hint">Loading your appointments…</p></div>
+    </header>
+    <div class="savebar pending" id="apSave"><i></i><span>Checking where your data is saved…</span></div>
+    <section>
+      <div class="form-actions"><button class="add" id="apAddBtn" type="button">+ Add appointment</button></div>
+      <form class="panel stack" id="apForm" hidden>
+        <h2 id="apFormTitle" style="font-size:1.25rem">New appointment</h2>
+        <div class="form-grid">
+          <label class="fld">Date<input type="date" id="apDate" required></label>
+          <label class="fld">Time<input type="time" id="apTime"></label>
+          <label class="fld full">Remind me<select id="apRemind">
+            <option value="-1">No reminder</option><option value="0">At the time of the appointment</option><option value="30">30 minutes before</option><option value="60">1 hour before</option><option value="120">2 hours before</option><option value="1440">1 day before</option><option value="2880">2 days before</option><option value="10080">1 week before</option>
+          </select></label>
+          <label class="fld full">Type<select id="apType">
+            <option>C&amp;P exam</option><option>Primary care</option><option>Mental health</option><option>Specialty care</option><option>Audiology</option><option>Eye care</option><option>Dental</option><option>Lab work</option><option>Physical therapy</option><option>Video visit (VA Video Connect)</option><option>Community care</option><option>Other</option>
+          </select></label>
+          <label class="fld full">Facility or location<input type="text" id="apPlace" maxlength="80" placeholder="e.g. Tampa VA Medical Center, Clinic 3B"></label>
+          <label class="fld full">Notes<textarea id="apNotes" maxlength="400" placeholder="Provider, what to bring, questions to ask"></textarea></label>
+        </div>
+        <p class="hint">Reminders pop up in Road to 100 with a chime whenever the app is open. For an alert on your phone even when the app is closed, tap Google Calendar or Outlook on the appointment to add it to your calendar.</p>
+        <div class="form-actions"><button class="add" type="submit">Save appointment</button><button class="ghost" type="button" id="apCancel">Cancel</button><span class="hint" id="apMsg"></span></div>
+      </form>
+    </section>
+    <section>
+      <h2>Coming up</h2>
+      <div class="list" id="apList"></div>
+    </section>
+    <section id="apPastSec" hidden>
+      <details class="past"><summary id="apPastSum">Past and canceled</summary><div class="list" id="apPast" style="margin-top:10px"></div></details>
+    </section>
+    <p class="fine">This list is your own record. It doesn't connect to VA's scheduling system, so use VA.gov or call your VA facility to confirm, change or cancel an appointment.</p>
+  </div>
+
+  <div id="tabClaims" class="tabpane" role="tabpanel" aria-labelledby="tabBtnClaims" hidden>
+    <header class="hero">
+      <div class="hero-top">
+        <div class="eyebrow">My claims</div>
+        <h1>Claim status</h1>
+        <p class="lede">Log each claim you submit and update its status as it moves through VA's 8 steps. When a claim is decided, add the new rating to your Tracker.</p>
+      </div>
+      <div class="acct-card" id="clSummary"><p class="hint">Loading your claims…</p></div>
+    </header>
+    <div class="savebar pending" id="clSave"><i></i><span>Checking where your data is saved…</span></div>
+    <section>
+      <div class="form-actions"><button class="add" id="clAddBtn" type="button">+ Add a claim</button></div>
+      <form class="panel stack" id="clForm" hidden>
+        <h2 id="clFormTitle" style="font-size:1.25rem">New claim</h2>
+        <div class="form-grid">
+          <label class="fld full">Claim type<select id="clType"></select></label>
+          <label class="fld">Date submitted<input type="date" id="clDate" required></label>
+          <label class="fld">Current status<select id="clStep"></select></label>
+          <label class="fld full">Conditions claimed<input type="text" id="clConds" maxlength="160" placeholder="e.g. Sleep apnea, left shoulder"></label>
+          <label class="fld full">Notes<textarea id="clNotes" maxlength="400" placeholder="Who helped you file, evidence you sent, next steps. Don't enter your Social Security number."></textarea></label>
+        </div>
+        <div class="form-actions"><button class="add" type="submit">Save claim</button><button class="ghost" type="button" id="clCancel">Cancel</button><span class="hint" id="clMsg"></span></div>
+      </form>
+    </section>
+    <section>
+      <h2>Your claims</h2>
+      <div class="list" id="clList"></div>
+    </section>
+    <p class="fine">The 8 steps match VA.gov's claim status tool for disability compensation claims; decision reviews use simpler steps here. Your official status is on <a href="https://www.va.gov/claim-or-appeal-status/" target="_blank" rel="noopener" style="color:var(--primary)">VA.gov</a>. Tap a step on a claim to update it when your status changes.</p>
+  </div>
+
+  <div id="tabAccount" class="tabpane" role="tabpanel" aria-labelledby="tabBtnAccount" hidden>
+    <header class="hero">
+      <div class="hero-top">
+        <div class="eyebrow">Your account</div>
+        <h1>Account</h1>
+        <p class="lede">Your profile, your sign-in, and everything Road to 100 keeps for you, in one place.</p>
+      </div>
+      <div class="acct-card" id="acStatus"><p class="hint">Checking your sign-in…</p></div>
+    </header>
+    <section>
+      <h2>At a glance</h2>
+      <div class="ac-tiles">
+        <div class="gstat"><div class="k">Combined rating</div><div class="v num" id="acRating">–</div></div>
+        <div class="gstat"><div class="k">Monthly pay</div><div class="v num" id="acPay" style="font-size:1.15rem">–</div></div>
+        <div class="gstat"><div class="k">Upcoming appts</div><div class="v num" id="acAppts">–</div></div>
+        <div class="gstat"><div class="k">Claims in progress</div><div class="v num" id="acClaims">–</div></div>
+      </div>
+    </section>
+    <section>
+      <h2>Profile</h2>
+      <form class="panel stack" id="acForm">
+        <div class="form-grid">
+          <label class="fld">Callsign (shown on the high score board)<input type="text" id="acCall" maxlength="16" autocomplete="nickname" placeholder="e.g. Ghost Rider"></label>
+          <label class="fld">Branch<select id="acBranch"></select></label>
+          <label class="fld full">Service status<select id="acService"><option>Veteran</option><option>Active duty</option><option>National Guard or Reserve</option><option>Military spouse or family</option><option>Supporter</option></select></label>
+        </div>
+        <div class="form-actions"><button class="add" type="submit" id="acSave">Save profile</button><span class="hint" id="acMsg"></span></div>
+      </form>
+    </section>
+    <section>
+      <h2>Your data</h2>
+      <div class="panel stack">
+        <ul class="datalist" id="acData"></ul>
+        <div class="actions" id="acDanger">
+          <button type="button" data-x="board" class="danger">Remove me from the high score board</button>
+          <button type="button" data-x="vault" class="danger">Delete my appointments and claims</button>
+          <button type="button" data-x="profile" class="danger">Delete my player profile</button>
+          <button type="button" data-x="account" class="danger">Delete my account and sign-in</button>
+        </div>
+        <p class="hint" id="acDangerMsg"></p>
+      </div>
+    </section>
+    <section id="acSecSec" hidden>
+      <h2>Sign-in and security</h2>
+      <div class="panel stack">
+        <p class="hint" id="acWho"></p>
+        <details>
+          <summary style="cursor:pointer;font-weight:700">Change password</summary>
+          <form id="pwForm" class="form-grid" style="margin-top:10px">
+            <input type="text" id="pwUser" autocomplete="username" hidden>
+            <label class="fld full">Current password<input type="password" id="pwCur" autocomplete="current-password" required></label>
+            <label class="fld">New password<input type="password" id="pwNew" autocomplete="new-password" minlength="8" required></label>
+            <label class="fld">Confirm new password<input type="password" id="pwNew2" autocomplete="new-password" minlength="8" required></label>
+            <div class="form-actions full"><button class="add" type="submit">Change password</button><span class="hint" id="pwMsg"></span></div>
+          </form>
+        </details>
+        <div class="form-actions"><button class="ghost" type="button" id="acSignOut">Sign out</button></div>
+      </div>
+    </section>
+    <p class="fine">You sign in with your Road to 100 username and password. Your profile, appointments and claims are private to you; only your callsign, branch and best score appear on the high score board. There's no email reset for a forgotten password yet, so keep yours somewhere safe.</p>
+  </div>
+
+  <div id="tabGames" class="tabpane" role="tabpanel" aria-labelledby="tabBtnGames" hidden>
+    <div class="picker gpick" role="group" aria-label="Choose a game">
+      <button data-game="dodge" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="5" r="2.2"/><path d="M8 21l3-6 3 2v4M7 12l3-4 4 1 3 3M11 15l1-6"/></svg>Dodge the Drill</button>
+      <button data-game="combine" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg>Combine It!</button>
+    </div>
+
+    <div id="gameDodge" class="tabpane">
+      <header class="hero">
+        <div class="hero-top">
+          <div class="eyebrow">Game · 3 levels</div>
+          <h1>Dodge the Drill</h1>
+          <p class="lede">Outrun a recruiter, then a drill sergeant, then the whole cadre at once. Grab gold stars for points and lightning bolts for a burst of speed. You have three lives.</p>
+        </div>
+        <div id="dAccount"><div class="acct-card"><p class="hint">Checking your sign-in…</p></div></div>
+      </header>
+      <section class="panel dpanel">
+        <div class="sizepick" role="group" aria-label="Player size">
+          <span class="field">Player size</span>
+          <button type="button" data-size="small" aria-pressed="false"><i style="width:8px;height:8px"></i>Small</button>
+          <button type="button" data-size="medium" aria-pressed="true"><i style="width:12px;height:12px"></i>Medium</button>
+          <button type="button" data-size="large" aria-pressed="false"><i style="width:16px;height:16px"></i>Large</button>
+        </div>
+        <div class="arena-shell" id="dShell">
+        <div class="hud">
+          <div class="gstat"><div class="k">Level</div><div class="v num" id="dLevel">1/3</div></div>
+          <div class="gstat"><div class="k">Time</div><div class="v num" id="dTime">25</div></div>
+          <div class="gstat"><div class="k">Lives</div><div class="v lives" id="dLives">♥♥♥</div></div>
+          <div class="gstat"><div class="k">Score</div><div class="v num" id="dScore">0</div></div>
+        </div>
+        <div class="arena-wrap">
+          <canvas id="dCanvas" aria-label="Game field"></canvas>
+          <div class="overlay" id="dOverlay"><div class="ocard"><h3>Dodge the Drill</h3><p>Checking your sign-in…</p></div></div>
+        </div>
+        <button class="ghost full-btn" id="dFull" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button>
+        </div>
+        <p class="hint">On a phone, put your finger anywhere on the field and slide it. Your soldier moves right along with it. On a computer, use the arrow keys or WASD, and press P to pause. Player size scales everyone on the field together: large is easier to see, small leaves more room to dodge.</p>
+      </section>
+      <section>
+        <h2>High scores</h2>
+        <div class="panel"><ol class="board" id="dBoard"><li><span class="rk">–</span><span class="who">Loading scores…</span><span></span></li></ol></div>
+        <p class="fine" id="dBoardNote"></p>
+      </section>
+    </div>
+
+    <div id="gameCombine" class="tabpane" hidden>
+    <header class="hero">
+      <div class="hero-top">
+        <div class="eyebrow">
+          <svg width="46" height="14" viewBox="0 0 46 14" aria-hidden="true"><g fill="var(--sun)"><path d="M7 0l1.7 4.6H14l-4.2 3 1.6 4.9L7 9.5 2.6 12.5l1.6-4.9L0 4.6h5.3z"/><path transform="translate(16 0)" d="M7 0l1.7 4.6H14l-4.2 3 1.6 4.9L7 9.5 2.6 12.5l1.6-4.9L0 4.6h5.3z"/><path transform="translate(32 0)" d="M7 0l1.7 4.6H14l-4.2 3 1.6 4.9L7 9.5 2.6 12.5l1.6-4.9L0 4.6h5.3z"/></g></svg>
+          Game
+        </div>
+        <h1>Combine It!</h1>
+        <p class="lede">The VA doesn't add ratings together, it combines them. Look at the ratings, pick the combined VA rating, and build a streak. Ten rounds, and each stage adds another rating.</p>
+      </div>
+      <div class="gstats">
+        <div class="gstat"><div class="k">Round</div><div class="v num" id="gRound">1/10</div></div>
+        <div class="gstat"><div class="k">Score</div><div class="v num" id="gScore">0</div></div>
+        <div class="gstat"><div class="k">Streak</div><div class="v num" id="gStreak">0</div></div>
+        <div class="gstat"><div class="k">Best</div><div class="v num" id="gBest">0</div></div>
+      </div>
+    </header>
+    <section class="panel game">
+      <div class="gq" id="gQ">What's the combined VA rating?</div>
+      <div class="chips" id="gChips"></div>
+      <div class="answers" id="gAnswers"></div>
+      <div class="gfeedback" id="gFeedback" aria-live="polite"></div>
+      <button class="add" id="gNext" hidden>Next round</button>
+    </section>
+    <p class="fine">Scoring: 100 points for each right answer, plus 25 more for every answer in your current streak.</p>
+    </div>
+  </div>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
