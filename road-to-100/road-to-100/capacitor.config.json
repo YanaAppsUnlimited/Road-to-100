@@ -1,0 +1,7 @@
+{
+  "appId": "app.roadto100.tracker",
+  "appName": "Road to 100",
+  "webDir": "dist",
+  "ios": { "contentInset": "never" },
+  "android": { "allowMixedContent": false }
+}
