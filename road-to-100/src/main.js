@@ -1012,7 +1012,7 @@ function renderAcctTab(force){
   const st=$("acStatus");
   if(!Acc.ready)st.innerHTML=`<p class="hint">Checking your sign-in…</p>`;
   else if(!Acc.uid||recovering)renderAuthCard(st);
-  else if(!p)st.innerHTML=`<b>Signed in as ${esc(Acc.username||"you")}</b><p class="hint">Create your profile below to finish setting up your account.</p>`;
+  else if(!p){let jc=false;try{jc=sessionStorage.getItem("road100created")==="1";if(jc)sessionStorage.removeItem("road100created")}catch(err){}st.innerHTML=(jc?`<div class="auth-done"><b>Account created — you're signed in!</b></div>`:"")+`<b>Signed in as ${esc(Acc.username||"you")}</b><p class="hint">Create your profile below to finish setting up your account.</p>`;}
   else{
     st.innerHTML=`<div class="who-row"><div class="avatar"></div><div style="min-width:0"><div class="cs" style="font-family:var(--display);font-weight:800;font-size:1.3rem"></div><div class="hint acsub"></div></div></div>`;
     st.querySelector(".avatar").textContent=initials(p.callsign);
@@ -1116,10 +1116,10 @@ function renderAuthCard(st){
     go.disabled=true;msg.textContent={in:"Signing in…",up:"Creating your account…",forgot:"Sending…",recover:"Saving…"}[m];
     try{
       if(m==="forgot"){await BE.auth.sendReset(email);return note("If there's an account for that email, a reset link is on its way. Check your inbox and spam folder.");}
-      if(m==="up"){const r=await BE.auth.signUp(email,user,pass);if(r.needsConfirm){$("auPass").value="";$("auPass2").value="";return note("Almost done! We sent a confirmation link to "+email+". Open it to finish creating your account, then sign in here.");}}
+      if(m==="up"){const r=await BE.auth.signUp(email,user,pass);if(r.needsConfirm){$("auPass").value="";$("auPass2").value="";setAuthMode("in");const m2=$("auMsg");m2.className="hint ok auth-done";m2.innerHTML="<b>Account created successfully!</b><br>We sent a confirmation link to "+esc(email)+". Open that email and click the link to confirm your account — check spam/junk if you don't see it — then come back and sign in.";$("auGo").disabled=false;return;}}
       else if(m==="in")await BE.auth.signIn(email,pass);
       else if(m==="recover"){await BE.auth.setNewPassword(pass);recovering=false;}
-      try{localStorage.setItem("road100tab","account")}catch(err){}
+      if(m==="up")try{sessionStorage.setItem("road100created","1")}catch(err){}try{localStorage.setItem("road100tab","account")}catch(err){}
       location.replace(location.origin+location.pathname);
     }catch(err){fail(err.message);}
   });
